@@ -22,8 +22,8 @@ print("default device", default_device)
 data_path = "data-unversioned/p1ch7/"
 cifar10 = datasets.CIFAR10(data_path, train=True, download=False)
 cifar10_val = datasets.CIFAR10(data_path, train=False, download=False)
-class_names = ['airplane','automobile','bird','cat','deer',
-               'dog','frog','horse','ship','truck']
+class_names = ['airplane', 'automobile', 'bird', 'cat', 'deer',
+               'dog', 'frog', 'horse', 'ship', 'truck']
 
 # fig = plt.figure(figsize=(8,3))
 # num_classes = 10
@@ -52,26 +52,27 @@ from torchvision import transforms
 ################################
 cifar10 = datasets.CIFAR10(data_path, train=True, download=False, transform=transforms.Compose([
     transforms.ToTensor(),
-    transforms.Normalize((0.4915, 0.4823, 0.4468), # imagenet, 超過 100　万张图片上，做的统计后得到的 RGB 三个通道的均值和标准差
-                        (0.2470, 0.2435, 0.2616))
+    transforms.Normalize((0.4915, 0.4823, 0.4468),  # imagenet, 超過 100　万张图片上，做的统计后得到的 RGB 三个通道的均值和标准差
+                         (0.2470, 0.2435, 0.2616))
 ]))
 
 cifar10_val = datasets.CIFAR10(data_path, train=False, download=False, transform=transforms.Compose([
     transforms.ToTensor(),
-    transforms.Normalize((0.4915, 0.4823, 0.4468), # imagenet, 超過 100　万张图片上，做的统计后得到的 RGB 三个通道的均值和标准差
-                        (0.2470, 0.2435, 0.2616))
+    transforms.Normalize((0.4915, 0.4823, 0.4468),  # imagenet, 超過 100　万张图片上，做的统计后得到的 RGB 三个通道的均值和标准差
+                         (0.2470, 0.2435, 0.2616))
 ]))
 
 ################################
 # 训练神经网络
 ################################
 
-label_map = {0:0, 2:1}
-class_names = ['airplane', 'bird'] # airplane 飞机，的索引是 0, bird 的索引是 1
+label_map = {0: 0, 2: 1}
+class_names = ['airplane', 'bird']  # airplane 飞机，的索引是 0, bird 的索引是 1
 # 训练数据
-cifar2 = [ (img, label_map[label]) for img, label in cifar10 if label in [0,2]]
+cifar2 = [(img, label_map[label]) for img, label in cifar10 if label in [0, 2]]
 # 验证数据
-cifar2_val = [ (img, label_map[label]) for img, label in cifar10_val if label in [0,2]]
+cifar2_val = [(img, label_map[label])
+              for img, label in cifar10_val if label in [0, 2]]
 
 print("Len of cifar2", len(cifar2))
 print("Len of cifar2_val", len(cifar2_val))
@@ -80,14 +81,14 @@ print("Len of cifar2_val", len(cifar2_val))
 import torch.nn as nn
 import torch.optim as optim
 
-batch_size = 20
-n_epoches = 100
+batch_size = 30
+n_epoches = 10
 learning_rate = 1e-3
-n_out = 2 # 希望神经的输出，是一个含有两个元素的向量，
-          # 比如 [0.9, 0.1]，然后约定，数值较大的索引，就是分类标签，比如 0.9 的索引是 0, 0.1 的索引是 1，那么，前面的向量代表图片属于分类 0
+n_out = 2  # 希望神经的输出，是一个含有两个元素的向量，
+# 比如 [0.9, 0.1]，然后约定，数值较大的索引，就是分类标签，比如 0.9 的索引是 0, 0.1 的索引是 1，那么，前面的向量代表图片属于分类 0
 
 model = nn.Sequential(
-    nn.Linear(3072, 512), # 3072 = 32*32*3
+    nn.Linear(3072, 512),  # 3072 = 32*32*3
     nn.Tanh(),
     nn.Linear(512, 32),
     nn.Tanh(),
@@ -102,7 +103,8 @@ opt = optim.Adam(params=model.parameters(), lr=learning_rate)
 loss_fn = nn.NLLLoss()
 
 if __name__ == "__main__":
-    train_loader = torch.utils.data.DataLoader(cifar2, batch_size=batch_size, shuffle=True, generator=torch.Generator(device=default_device))
+    train_loader = torch.utils.data.DataLoader(
+        cifar2, batch_size=batch_size, shuffle=True, generator=torch.Generator(device=default_device))
 
     total_step = 0
 
@@ -125,6 +127,5 @@ if __name__ == "__main__":
                 total_step += 1
 
             print(f'Step {total_step} epoch {epoch}, loss {loss}')
-
 
     torch.save(model.state_dict(), "sample_model.pth")
