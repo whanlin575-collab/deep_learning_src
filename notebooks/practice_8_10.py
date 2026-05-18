@@ -15,9 +15,9 @@ torch.cuda.manual_seed_all(100)
 # 设置默认的设备，有 GPU 的话，默认使用 GPU
 ################################
 default_device = torch.device("cpu")
-# if torch.cuda.is_available():
-#     torch.set_default_device(torch.device("cuda"))
-#     default_device = torch.device("cuda")
+if torch.cuda.is_available():
+    torch.set_default_device(torch.device("cuda"))
+    default_device = torch.device("cuda")
 
 
 print("default device", default_device)
@@ -142,8 +142,10 @@ class AlexNet(nn.Module):
         out = self.fc2(out)
         out = self.softmax(out)
 
+        return out
 
-model = AlexNet(n_blocks=100)
+
+model = AlexNet()
 summary(model=model)
 
 
